@@ -1,0 +1,20 @@
+{
+  "nav": {
+    "crops": "Browse crops",
+    "howItWorks": "How it works",
+    "signIn": "Sign in"
+  },
+  "brandTagline": "Better Prices. Better Storage. Better Future.",
+  "hero": {
+    "eyebrow": "A fairer marketplace for agriculture",
+    "title": "Your Harvest. Your Price. Your Choice.",
+    "description": "Create farmer crop listings or browse harvests shared by farmers. Review seller-provided details before making a decision.",
+    "sell": "Sell Your Harvest",
+    "browseCrops": "Browse Crop Listings"
+  },
+  "footer": {
+    "tagline": "A farmer-first place to share and discover crop listings.",
+    "explore": "Explore",
+    "support": "Support"
+  }
+}

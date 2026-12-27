@@ -297,8 +297,14 @@ export function RequirementsPage() {
       )}
       {status === 'empty' && (
         <div className="state-card mt-5 py-12 text-center">
-          <h2 className="text-lg font-bold">No open requirements match</h2>
-          <p className="mt-2 text-sm text-[#718075]">Try another crop or district, or check back later.</p>
+          <h2 className="text-lg font-bold">
+            {apiConfigured ? 'No open requirements match' : 'Live buyer requests are not connected yet'}
+          </h2>
+          <p className="mt-2 text-sm text-[#718075]">
+            {apiConfigured
+              ? 'Try another crop or district, or check back later.'
+              : 'The buyer requests above are examples; connect the API to browse live requests.'}
+          </p>
         </div>
       )}
       {status === 'ready' && (

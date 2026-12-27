@@ -198,8 +198,14 @@ export function CropsPage() {
       {status === 'empty' && (
         <div className="state-card mt-8 py-16 text-center">
           <Sprout className="mx-auto text-[#6c9a67]" size={38} />
-          <h2 className="mt-4 text-xl font-bold">No matching listings yet</h2>
-          <p className="mt-2 text-sm text-[#748176]">Try another crop or district, or check back later.</p>
+          <h2 className="mt-4 text-xl font-bold">
+            {apiConfigured ? 'No matching listings yet' : 'Live crop listings are not connected yet'}
+          </h2>
+          <p className="mt-2 text-sm text-[#748176]">
+            {apiConfigured
+              ? 'Try another crop or district, or check back later.'
+              : 'The crop examples above are illustrative; connect the API to browse live listings.'}
+          </p>
         </div>
       )}
       {status === 'ready' && (

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ChevronLeft, ChevronRight, MapPin, Search, Sprout } from 'lucide-react'
-import { api, imageUrl } from '../services/api'
+import { api, apiConfigured, imageUrl } from '../services/api'
+import { sampleCropListings } from '../data/sampleMarketplace'
 
 const currency = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -41,6 +42,10 @@ export function CropsPage() {
   }, [])
 
   useEffect(() => {
+    if (!apiConfigured) {
+      setStatus('empty')
+      return
+    }
     loadListings({}, 1)
   }, [loadListings])
 
@@ -82,6 +87,29 @@ export function CropsPage() {
           <ArrowRight size={16} />
         </Link>
       </div>
+      <aside className="mt-6 rounded-2xl border border-dashed border-[#d9c997] bg-[#fffdf5] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-bold text-[#594b2a]">Example crop listings</h2>
+          <span className="rounded-full bg-[#f4ecd4] px-3 py-1 text-xs font-bold text-[#746033]">
+            SAMPLE DATA · NOT LIVE OFFERS
+          </span>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          {sampleCropListings.map((listing) => (
+            <article className="rounded-xl border border-[#eee7d4] bg-white p-4" key={listing.crop}>
+              <p className="text-xs font-bold uppercase tracking-wide text-[#718075]">{listing.crop}</p>
+              <h3 className="mt-1 font-bold text-[#294333]">{listing.variety}</h3>
+              <p className="mt-2 text-sm text-[#738176]">
+                {listing.quantity} {listing.unit} · {listing.district}
+              </p>
+              <p className="mt-1 text-sm font-semibold text-[#365b41]">
+                {currency.format(listing.pricePerUnitRupees)} / {listing.unit}
+              </p>
+              <p className="mt-2 text-xs text-[#879287]">Listed by {listing.farmer}</p>
+            </article>
+          ))}
+        </div>
+      </aside>
       <form
         className="mt-8 grid gap-3 rounded-2xl border border-[#e5e9df] bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4"
         onSubmit={searchListings}

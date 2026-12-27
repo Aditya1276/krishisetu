@@ -1,6 +1,7 @@
 import axios from 'axios'
 
 const apiOrigin = import.meta.env.VITE_API_ORIGIN?.replace(/\/+$/, '') || ''
+export const apiConfigured = Boolean(apiOrigin || import.meta.env.DEV)
 
 export const api = axios.create({
   baseURL: apiOrigin ? `${apiOrigin}/api/v1` : '/api/v1',

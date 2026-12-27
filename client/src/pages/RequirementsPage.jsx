@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
-import { api } from '../services/api'
+import { api, apiConfigured } from '../services/api'
+import { sampleBuyerRequirements } from '../data/sampleMarketplace'
 
 const currency = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -178,6 +179,10 @@ export function RequirementsPage() {
   )
 
   useEffect(() => {
+    if (!apiConfigured) {
+      setStatus('empty')
+      return
+    }
     loadRequirements()
   }, [loadRequirements])
 
@@ -218,6 +223,43 @@ export function RequirementsPage() {
           </Link>
         )}
       </div>
+      <aside className="mt-6 rounded-2xl border border-dashed border-[#d9c997] bg-[#fffdf5] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-bold text-[#594b2a]">Examples: buyers looking to purchase</h2>
+          <span className="rounded-full bg-[#f4ecd4] px-3 py-1 text-xs font-bold text-[#746033]">
+            SAMPLE DATA · NOT LIVE REQUESTS
+          </span>
+        </div>
+        <div className="mt-4 grid gap-3 lg:grid-cols-3">
+          {sampleBuyerRequirements.map((requirement) => (
+            <article className="rounded-xl border border-[#eee7d4] bg-white p-4" key={requirement.crop}>
+              <p className="text-xs font-bold uppercase tracking-wide text-[#718075]">{requirement.buyer}</p>
+              <h3 className="mt-2 text-lg font-bold text-[#294333]">
+                {requirement.crop} · {requirement.quantityKg.toLocaleString('en-IN')} kg
+              </h3>
+              <p className="mt-1 font-semibold text-[#365b41]">
+                Target ₹{requirement.pricePerQuintalRupees.toLocaleString('en-IN')} / quintal
+              </p>
+              <p className="mt-2 text-sm text-[#738176]">
+                {requirement.minQuantityPerFarmerKg.toLocaleString('en-IN')}–
+                {requirement.maxQuantityPerFarmerKg.toLocaleString('en-IN')} kg per farmer ·{' '}
+                {requirement.district}
+              </p>
+              <p className="mt-1 text-xs text-[#879287]">
+                {requirement.qualityGrade}
+                {requirement.maxMoisturePercent !== undefined
+                  ? ` · max ${requirement.maxMoisturePercent}% moisture`
+                  : ''}{' '}
+                · {requirement.pickupDelivery}
+              </p>
+            </article>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-[#879287]">
+          Illustrative examples only. Prices, buyers, and quantities are not verified or available for
+          purchase.
+        </p>
+      </aside>
       <form
         className="mt-7 grid gap-3 rounded-2xl border border-[#e5e9df] bg-white p-4 sm:grid-cols-3"
         onSubmit={search}

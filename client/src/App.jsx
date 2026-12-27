@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import {
   Calculator,
   ChevronDown,
@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
-import { api, refreshSession, setAccessToken } from './services/api'
+import { api, apiConfigured, refreshSession, setAccessToken } from './services/api'
 import { clearSession, setSession } from './features/auth/authSlice'
 import { LanguageSelector } from './components/LanguageSelector'
 const HomePage = lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })))
@@ -48,6 +48,7 @@ const StorageOwnerDashboard = lazy(() =>
   })),
 )
 const currentYear = new Date().getFullYear()
+const AppRouter = import.meta.env.BASE_URL === '/krishisetu/' ? HashRouter : BrowserRouter
 
 function SiteLayout({ children }) {
   const { t } = useTranslation()
@@ -86,9 +87,9 @@ function SiteLayout({ children }) {
             <Link className="hover:text-[#1d563c]" to="/crops">
               {t('nav.crops')}
             </Link>
-            <a className="hover:text-[#1d563c]" href="/#how-it-works">
+            <Link className="hover:text-[#1d563c]" to="/#how-it-works">
               {t('nav.howItWorks')}
-            </a>
+            </Link>
             <Link className="inline-flex items-center gap-1.5 hover:text-[#1d563c]" to="/requirements">
               <ClipboardList size={15} />
               Buyer requirements
@@ -145,6 +146,12 @@ function SiteLayout({ children }) {
           </div>
         </nav>
       </header>
+      {!apiConfigured && (
+        <div className="border-b border-[#e7d9ae] bg-[#fff9e8] px-4 py-3 text-center text-sm text-[#715d2d]">
+          Preview mode: marketplace examples are sample data. Sign-in and live marketplace actions are
+          unavailable until the API is connected.
+        </div>
+      )}
       <main>{children}</main>
       <footer className="mt-20 border-t border-[#e4e9df] bg-white">
         <div className="page-shell grid gap-8 py-10 sm:grid-cols-2 md:grid-cols-4">
@@ -170,9 +177,9 @@ function SiteLayout({ children }) {
           </div>
           <div>
             <h2 className="font-bold">{t('footer.support')}</h2>
-            <a className="footer-link" href="/#how-it-works">
+            <Link className="footer-link" to="/#how-it-works">
               {t('nav.howItWorks')}
-            </a>
+            </Link>
             <Link className="footer-link" to="/contact">
               Contact
             </Link>
@@ -230,6 +237,13 @@ function AppRoutes() {
 
   useEffect(() => {
     let active = true
+    if (!apiConfigured) {
+      dispatch(clearSession())
+      setRestoring(false)
+      return () => {
+        active = false
+      }
+    }
     refreshSession()
       .then((session) => {
         if (!active) return
@@ -254,7 +268,7 @@ function AppRoutes() {
     )
 
   return (
-    <BrowserRouter>
+    <AppRouter>
       <SiteLayout>
         <Suspense
           fallback={<div className="page-shell py-24 text-center text-sm text-[#64756a]">Loading page…</div>}
@@ -330,7 +344,7 @@ function AppRoutes() {
           </Routes>
         </Suspense>
       </SiteLayout>
-    </BrowserRouter>
+    </AppRouter>
   )
 }
 
